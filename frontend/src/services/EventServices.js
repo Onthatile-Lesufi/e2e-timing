@@ -7,13 +7,14 @@ export const GetMeetAthletes = async (data) => {
     let _seenAthleteKeys = new Set();
     let _athletes = [];
 
-    _performances.forEach(performance => {
+    _performances.forEach((performance, index) => {
         const _athleteKey = `${performance.firstName}-${performance.lastName}-${performance.birthDate}`;
 
         if (!_seenAthleteKeys.has(_athleteKey)) {
             _seenAthleteKeys.add(_athleteKey); 
             
             _athletes.push({
+                index: index,
                 firstName: performance.firstName,
                 lastName: performance.lastName,
                 birthDate: performance.birthDate,
@@ -26,6 +27,32 @@ export const GetMeetAthletes = async (data) => {
 
     // console.log("Individual athletes:", _athletes);
     return _athletes;
+}
+
+export const GetMeetAthletePerformances = async (athlete, data) => {
+    const _performances = await ParsePerformanceFile(data? data : dummyData);
+    var _athlete = {
+        firstName: _performances[athlete.athleteId].firstName,
+        lastName: _performances[athlete.athleteId].lastName,
+        birthDate: _performances[athlete.athleteId].birthDate,
+        club: _performances[athlete.athleteId].club,
+        gender: _performances[athlete.athleteId].gender,
+        performances: []
+    };
+
+    _performances.forEach(performance => {
+        let _performanceFound = performance.firstName === _athlete.firstName && performance.lastName === _athlete.lastName && performance.birthDate === _athlete.birthDate && performance.club === _athlete.club;
+        if (!_performanceFound) return;
+
+        let _event = `${performance.eventName} ${performance.gender} U${performance.eventAge}`;
+
+        _athlete.performances.push({
+            event: _event,
+            performance: performance.performance
+        });
+    });
+
+    return _athlete;
 }
 
 export const GetEventResults = async (data) => {
@@ -63,6 +90,18 @@ export const GetEventResults = async (data) => {
 
 export const GetEventDetails = async () => {
     
+}
+
+export const GetEventCategories = async (data) => {
+    const _performances = await ParsePerformanceFile(data? data : dummyData);
+
+    let _result = [];
+
+    _performances.forEach(performance => {
+        if (!_result.includes(performance.eventName)) _result.push(performance.eventName);
+    });
+
+    return _result;
 }
 
 export const ParsePerformanceFile = async (url) => {

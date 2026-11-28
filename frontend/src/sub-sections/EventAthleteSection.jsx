@@ -11,6 +11,7 @@ const EventAthleteSection = () => {
     const [pageNum, setPageNum] = useState(0);
     const [maxPages, setMaxPages] = useState(1);
     const [displayNum, setDisplayNum] = useState(25);
+    const [filterCriteria, setFilterCriteria] = useState({Name: "", Club: "", AgeGroup: ""});
     const triggerParentAction = useContext(ActionContext);
 
     function GetDisplayAthletes() {
@@ -80,6 +81,50 @@ const EventAthleteSection = () => {
         setPageButtons(_buttons);
     }
 
+    function FilterList ({Club, Name, Age}) {
+        let _filter = {
+            AgeGroup: Age? Age : filterCriteria.AgeGroup,
+            Name: Name? Name : filterCriteria.Name,
+            Club: Club? Club : filterCriteria.Club,
+        }
+        _filter.Name
+
+        setFilterCriteria(_filter);
+
+        console.log(_filter);   
+    }
+
+    function SetFilter () {
+        const _safeClubInput = filterCriteria.Club.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const _safeNameInput = filterCriteria.Name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const _clubPattern = new RegExp(_safeClubInput, 'i');
+        const _namePattern = new RegExp(_safeNameInput, 'i');
+
+        const ageDivisionMap = {
+            "Under 16": "15",
+            "Under 18": "17",
+            "Under 20": "19",
+            "Senior": "25",
+            "Master": "50"
+        };
+
+        const _athletes = athletes.filter(athlete => {
+            const matchesClub = _clubPattern.test(athlete.club || "");
+            const matchesName = _namePattern.test(`${athlete.firstName || ""} ${athlete.lastName || ""}`);
+            
+            let matchesAge = true;
+            if (filterCriteria.AgeGroup) {
+                matchesAge = athlete.division === ageDivisionMap[filterCriteria.AgeGroup];
+            }
+
+            return matchesClub && matchesName && matchesAge;
+        })
+
+        setFilterAthletes(_athletes);
+        setPageNum(0);
+    }
+
+    //#region Use Effects
     useEffect(() => {
         GetAthletes();
     }, []);
@@ -91,7 +136,9 @@ const EventAthleteSection = () => {
     useEffect(() => {
         SetPagination();
     }, [pageNum, displayNum, maxPages]);
+    //#endregion
 
+    //#region Page Controls
     function FirstPage() {
         setPageNum(0);
     }
@@ -111,17 +158,66 @@ const EventAthleteSection = () => {
     function GoToPage(page) {
         setPageNum(page);
     }
+    //#endregion
 
     return (
         <div className="h-fit w-full pb-15">
-            {displayAthletes.map((_i, index) => (
-                <div key={_i.id || index} className="w-full h-10 items-center flex gap-5 hover:cursor-pointer hover:bg-gray-100 p-3" onClick={() => triggerParentAction(1)}>
-                    <p className="float-left">{_i.firstName}, {_i.lastName}</p>
-                    <p className="float-left">{_i.gender}</p>
-                    <p className="float-left">{_i.club}</p>
-                    <p className="float-left">{_i.division}</p>
-                </div>
-            ))}
+            <div className="border w-full min-h-fit p-5 flex items-center gap-5 border-gray-400">
+                <fieldset className="fieldset">
+                    <legend className="fieldset-legend">Name</legend>
+                    <input 
+                        type="text" 
+                        className="input border float-left max-w-100 rounded-lg border-gray-400 bg-gray-50"
+                        onChange={incoming => FilterList({Name: incoming.target.value})}
+                    />
+                </fieldset>
+                <fieldset className="fieldset">
+                    <legend className="fieldset-legend">Club</legend>
+                    <input 
+                        type="text" 
+                        className="input border float-left max-w-100 rounded-lg border-gray-400 bg-gray-50"
+                        onChange={incoming => FilterList({Club: incoming.target.value})}
+                    />
+                </fieldset>
+                <fieldset class="fieldset float-left w-50">
+                    <legend class="fieldset-legend">Age Group</legend>
+                    <select 
+                        class="select border rounded-lg border-gray-400 bg-gray-50"    
+                        onChange={incoming => FilterList({Age: incoming.target.value})}
+                    >
+                        <option></option>
+                        <option>Under 16</option>
+                        <option>Under 18</option>
+                        <option>Under 20</option>
+                        <option>Senior</option>
+                        <option>Master</option>
+                    </select>
+                </fieldset>
+                
+                <button className="btn float-left mt-7.5 border" onClick={() => SetFilter()}>Search</button>
+            </div>
+            <table className="table w-full mb-6">
+                <thead>
+                    <tr className="bg-off-black text-white">
+                        <th className="w-1/2">Name</th>
+                        <td className="w-1/15">Gender</td>
+                        <td className="">Club</td>
+                        <td className="w-1/8">Division</td>
+                    </tr>
+                    <tr className="h-1"/>
+                </thead>
+                <tbody>
+                    {displayAthletes.map((_i, index) => (
+                        <tr key={_i.id || index} className="w-full h-10 hover:cursor-pointer hover:bg-gray-200 p-3 hover:[&_th]:underline" onClick={() => triggerParentAction(_i.index)}>
+                            <th>{_i.firstName}, {_i.lastName}</th>
+                            <td>{_i.gender}</td>
+                            <td>{_i.club}</td>
+                            <td>{_i.division}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            
 
             <div className="join float-right [&_button]:border [&_button]:border-gray-300">
                 <button className="join-item btn rounded-l-lg hover:bg-gray-200" onClick={FirstPage}>«</button>

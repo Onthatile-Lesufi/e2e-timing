@@ -39,7 +39,7 @@ const Event = () => {
         let _result = tabs.find(tab => tab.label === incoming);
         
         if (_result === null) return;
-        console.log(`Event UpdateTabContents | _results [${_result.label}]`);
+        // console.log(`Event UpdateTabContents | _results [${_result.label}]`);
         setTabContents(_result.content);
     }
 
@@ -66,36 +66,32 @@ const Event = () => {
 
     return (
         <div className="w-full min-h-screen">
-            <div className="w-full h-125 absolute">
-                <img className="w-full h-full object-cover" src={BannerImg}/>
-            </div>
-            <div className="relative w-full pt-50 pl-30 pr-30">
-                <div className="w-full h-50 flex items-center pl-30 mb-10">
-                    <div className="float-left">
-                        <h2 className="uppercase font-main text-white text-8xl italic font-bold">
-                            {eventDetails?
-                            eventDetails.name
-                            :
-                            "Event Name"
-                            }
-                        </h2>
-                        <h3 className="uppercase font-main text-white text-4xl italic font-bold">
-                            {eventDetails?
-                            `${eventDetails.date} - ${eventDetails.venue}`
-                            :
-                            "Date - Venue"
-                            }
-                        </h3>
+            <div className="relative h-75 md:h-120">
+                <img className="w-full h-full absolute object-cover" src={BannerImg}/>
+                <div className="relative w-full h-full pt-30 md:pt-50 px-10 md:px-60">
+                    <div className="w-full h-full flex items-center mb-10">
+                        <div className="float-left">
+                            <h2 className="uppercase font-main text-white text-2xl mb:text-8xl italic font-bold">
+                                {eventDetails?
+                                eventDetails.name
+                                :
+                                "Event Name"
+                                }
+                            </h2>
+                            <h3 className="uppercase font-main text-white mb:text-4xl italic font-bold">
+                                {eventDetails?
+                                `${eventDetails.date} - ${eventDetails.venue}`
+                                :
+                                "Date - Venue"
+                                }
+                            </h3>
+                        </div>
                     </div>
-                    
-                    {/* TODO: Add remove if tab does not work */}
-                    {/* <button disabled={disableCheck} className="btn float-left ml-10 font-main border-0 rounded-lg bg-rouge text-white disabled:bg-red-200">
-                        Buy Tickets
-                    </button>   */}
-                </div>
+                </div>  
             </div>
+            
             <div className="relative w-full min-h-screen">
-                <div className=" w-full justify-center items-center flex h-25 bg-rouge">
+                <div className=" w-full justify-center items-center grid grid-cols-2 h-40 md:h-25 bg-rouge md:grid-cols-4">
                     {tabList}
                 </div>
 

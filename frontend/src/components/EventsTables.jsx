@@ -27,7 +27,6 @@ const EventsTables = () => {
     }
 
     function SetEventsByName () {
-        // const _safeValues = events.map(_event => _event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
         const _safeInput = filterName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         
         const _patternString = _safeInput;
